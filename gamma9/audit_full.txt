@@ -1,0 +1,32 @@
+Tree integrals (continuous profiles)
+c(9,0) = 315730076277/10  c(10,0) = -21218347318726/11
+Cycle sums (transformed kernels)
+k  c(k,1)  contribution_m=2  contribution_m>=3
+2 3 3 0
+3 -73 -60 -13
+4 6440/3 1500 1940/3
+5 -699793/9 -47532 -272005/9
+6 152223586/45 1848276 69051166/45
+7 -155253879829/900 -85609518 -78205313629/900
+8 307044584411492/30375 4613124534 166920926691242/30375
+9 -5697543507717955661/8505000 -283875454068 -3283182770869615661/8505000
+All available GF leading and second coefficients agree.
+q=2  L=1  residual pole orders <= 0  OK
+q=3  L=2  residual pole orders <= 0  OK
+q=4  L=6  residual pole orders <= 0  OK
+q=5  L=60  residual pole orders <= 1  OK
+q=6  L=60  residual pole orders <= 3  OK
+q=7  L=60  residual pole orders <= 5  OK
+q=8  L=60  residual pole orders <= 7  OK
+c(s,1), s=2..8 = 3 -73 6440/3 -699793/9 152223586/45 -155253879829/900 307044584411492/30375
+c(9,0), c(9,1), c(10,0) supplied = 315730076277/10 -5697543507717955661/8505000 -21218347318726/11
+Multisets, both TSVs and period-60 test: OK
+gamma_9(9;9) = -1315792518880655559691/237644668800000
+Direct calculation (four directions, twelve states)
+All direct cycle lengths checked. c(9,1) = -5697543507717955661/8505000
+Small-board audit (partitions, ranks, weights and finite traces)
+k 2 systems by number of edges {2: 6, 3: 4, 4: 1} flats 1 R_k(1),R_k(2),R_k(3) 3 12 27
+k 3 systems by number of edges {3: 132, 4: 60, 5: 12} flats 36 R_k(1),R_k(2),R_k(3) -96 -624 -2040
+k 4 systems by number of edges {4: 3708, 5: 1320, 6: 240} flats 1356 R_k(1),R_k(2),R_k(3) 3564 38736 184908
+k 5 systems by number of edges {5: 131400, 6: 39200, 7: 6760} flats 57160 R_k(1),R_k(2),R_k(3) -159840 -2943360 -20571360
+All requested checks passed.

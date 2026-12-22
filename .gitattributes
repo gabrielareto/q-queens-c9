@@ -1,0 +1,3 @@
+# The loader checks the original Git blob ID of each unchanged input.
+gamma9/assembly/data/gf_q*.txt -text
+*.pdf binary

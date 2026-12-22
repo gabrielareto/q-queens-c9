@@ -1,81 +1,88 @@
-# The leading coefficient of C₉ for nonattacking queens
+# Counting nonattacking queens with trees and cycles
 
-For the ordinary square board, in [Bill Parker's notation](https://github.com/Mind37/q-queens-coefficients/blob/7c585e29687776c4cd91ab73c224f81be3308dd4/paper/gamma-paper.pdf), the calculation gives
+How many sets of $q$ queens can share an $n\times n$ board without attacking? This repository studies the coefficients of that count. **For any fixed component size $k$, trees give the leading connected coefficient and a single cycle with trees attached gives the second.** Combining these calculations with [Bill Parker's data](https://github.com/Mind37/q-queens-coefficients/tree/7c585e29687776c4cd91ab73c224f81be3308dd4/data/queens) yields formulas for $\gamma_8$ and $\gamma_9$ for every $q$.
+
+[Two-page tree note](Queens_C9_check.pdf) · [Eight-page cycle note](gamma9/Queens_gamma9.pdf) · [Full derivation](docs/connected-coefficients.md) · [Exact data and conventions](records/README.md) · [Guía en español](gamma9/LEEME.md)
+
+## Three numbers and where they enter
+
+Let $a_q(n)$ count placements of indistinguishable queens. Distinct symmetric images count separately. Take $a_0(n)=1$. In Parker's notation,
 
 $$
-c_{9,0}=[n^{10}]C_9(n)=\frac{315730076277}{10}.
+C_k(n)=k![t^k]\log\left(\sum_{q\ge0}a_q(n)t^q\right),\qquad
+\gamma_i(q;n)=[n^{2q-i}]a_q(n).
 $$
 
-Parker's [Section 6](https://github.com/Mind37/q-queens-coefficients/blob/7c585e29687776c4cd91ab73c224f81be3308dd4/paper/gamma-paper.md#remarks) identifies this number as the additional input needed for $\gamma_8(q;n)$. A connected component of size nine uses all eight degrees of loss. For $q\geq 9$ its contribution is therefore
+Read coefficients in the polynomial constituent for the residue of $n$. The connected quantities $C_k$ carry label factorials. The $\gamma_i$ refer to unlabelled placements.
 
-$$
-\frac{c_{9,0}}{9! (q-9)!}=\frac{15034765537}{172800 (q-9)!}.
-$$
+| Connected coefficient | Exact value | Role |
+|---|---:|---|
+| $c_{9,0}=[n^{10}]C_9(n)$ | $315730076277/10$ | Original tree calculation for $\gamma_8$. Also pairs with $C_2$ in $\gamma_9$. |
+| $c_{10,0}=[n^{11}]C_{10}(n)$ | $-21218347318726/11$ | Same tree formula at size ten. |
+| $c_{9,1}=[n^9]C_9(n)$ | $-5697543507717955661/8505000$ | One cycle at size nine completes the inputs for $\gamma_9$. |
 
-Smaller connected components supply the remaining terms. The [two-page note](Queens_C9_check.pdf) gives the argument and [theta8.tsv](theta8.tsv) gives the full coefficient table.
+The original result remains at its [first citable snapshot](https://github.com/gabrielareto/q-queens-c9/tree/b369ee0f7a48db8175cef5b60909f800bd9aeef5). The repository keeps that address and its original file paths.
 
-**Provenance.** Gabriel Arellano initiated this calculation by asking how to count placements starting from independent draws of board cells with replacement. ChatGPT developed the derivation, wrote the programs and ran the checks under his direction. Arellano has not independently verified the proof. This repository records the calculation for inspection and reuse.
+## Try it
 
-## Reproduce the number
-
-From this directory, run the following with Python 3.10 or later and assertions enabled. Both programs use only the standard library and require no downloads.
+Run from the root with Python 3.10 or later, standard library only. Each command reads a small local table and prints an exact fraction. The last argument is the board side.
 
 ```sh
-python3 c9.py
-python3 volumes.py 9
+python3 coefficients.py connected 9 1 9
+python3 coefficients.py gamma 8 9 9
+python3 coefficients.py gamma 9 9 9
 ```
 
-- [c9.py](c9.py) computes integer line sums on eleven boards. It checks $C_1$ and the leading terms of $C_2$ through $C_8$ from Parker's Table 2, then prints the fraction above. See [the full output](checks.txt).
-- [volumes.py](volumes.py) integrates piecewise polynomials on the continuous square using rational arithmetic. The last two entries of [the final row](volumes.txt) are the integral $15034765537/19200$ and the coefficient $315730076277/10$.
-
-The two evaluations share the incidence-tree argument. Agreement checks the arithmetic and the evaluation methods. The common combinatorial step still needs a mathematical argument.
+The last command returns $-1315792518880655559691/237644668800000$. This is the coefficient of $n^9$ for nine queens when $n\equiv9\pmod{60}$. The **complete count** on a $9\times9$ board is 352. A fixed number of leading terms can give a poor approximation when $q=n$.
 
 ## Why the leading term comes from trees
 
-Let $a_q(n)$ count placements of $q$ indistinguishable, mutually nonattacking queens on an $n\times n$ board. Distinct placements related by board symmetries count separately. Put $a_0(n)=1$ and
+Start with independent draws of labelled cells, allowing repeats. A legal tuple has no repeated value of $x,y,x+y,x-y$. Group equalities of each direction into blocks. Connect each block to its labels. Three queens on a common row make a star in this incidence graph, even though their three pairs form a triangle of attacks.
 
-$$
-C_s(n)=s!\,[t^s]\log\left(\sum_{q\geq 0} a_q(n)t^q\right).
-$$
-
-Draw $s$ labelled cells independently, allowing repeats. A legal placement has distinct values of each of $x,y,x+y,x-y$. Apply partition inversion separately to these four projections. A block $B$ imposes equality of one projection and has weight $(-1)^{|B|-1}(|B|-1)!$. Multiplying the probability by $n^{2s}$ counts labelled draws. Taking the logarithm retains the connected systems.
-
-Make an incidence graph with one vertex per label and one per nonsingleton block, joining each block to its labels. To see the rank, replace each block by a tree of equalities among its labels, coloured by projection. A spanning tree on the labels leaves two free root coordinates and one displacement along each edge, hence $s+1$ free coordinates.
-
-Any extra edge has a tree path containing an edge of a different colour. Otherwise it would close a cycle inside the tree chosen for a single block of one partition. Varying the displacement on the differently coloured edge changes the extra equality, so that equality removes at least one more degree of freedom. Only **incidence trees** can contribute at degree $s+1$. Three labels on a common row illustrate the distinction. Their three pairwise attacks form a triangle, while their single row block forms a star in the incidence graph.
-
-Root at label 1. Ordering the children of each block accounts for its factorial weight. Turn each ordered list into a chain of its colour. The inverse groups maximal single-colour chains into blocks. Each vertex now has at most one outgoing edge per colour. With $L_d$ summing over the entire line of colour $d$ through a cell $v$, including $v$, the four child choices give
-
-$$
-H_v(t)=\prod_d\bigl(1+t(L_d H)(v)\bigr),\qquad
-T_s(n)=\sum_v [t^{s-1}] H_v(t).
-$$
-
-The sign and the assignments of the remaining labels give $C_s(n)=(-1)^{s-1}(s-1)!T_s(n)+O_s(n^s)$. Page 2 of the [note](Queens_C9_check.pdf) shows why a step of 16 suffices for the tenth difference and why both evaluations use the same lattice normalization.
+A connected system on $k$ labels has at most $k+1$ degrees of freedom. Only trees attain that dimension. One degree lower, the proposed reduction counts a single cycle with trees attached. A forced coincidence of two queens is exceptional. Two directions already force the coincidence, yet the pair then shares all four lines. Inclusion and exclusion gives $6-4+1=3$ in place of six two-direction choices. [The proof](docs/connected-coefficients.md#u1-why-one-cycle-suffices) explains why the factor of one half persists with branches. The integral also keeps track of which diagonals meet on a cell.
 
 ## Recover the coefficient for any q
 
-In [theta8.tsv](theta8.tsv), each row $m$ gives four rational numbers $A,B,C,D$. Set $\chi(n)$ to $0,1,-1$ for residues $0,1,2$ modulo 3, respectively. Then
-
 $$
-\theta_{8,m}(n)=A+B(-1)^n+C\,\mathbf{1}_{3\mid n}+D\chi(n),\qquad
-\gamma_8(q;n)=\sum_{m=4}^{\min(q,16)}\frac{\theta_{8,m}(n)}{(q-m)!}.
+\gamma_i(q;n)=\sum_{m=0}^{\min(2i,q)}\frac{\theta_{i,m}(n)}{(q-m)!}.
 $$
 
-An empty sum is zero. This gives the coefficient of $n^{2q-8}$ in $a_q(n)$. For example, the constant part of row 9 is $6825806088179/32659200$, of which $15034765537/172800$ comes from $C_9$.
+Here $m$ counts labels in components of size at least two. The other $q-m$ queens supply the factorial. The [data guide](records/README.md) defines the tables and the formula for reading each residue.
 
-An optional cross-check uses a trusted local copy of [Parker's code and data at the tested commit](https://github.com/Mind37/q-queens-coefficients/tree/7c585e29687776c4cd91ab73c224f81be3308dd4).
+| What to use | Where to start |
+|---|---|
+| $\gamma_8$ | [13 rows](theta8.tsv), period dividing 6 |
+| $\gamma_9$ | [14 rows](gamma9/assembly/theta9_compact.tsv) or [all 60 residues](gamma9/assembly/theta9.tsv), least period 60 for $q\ge5$ |
+| All $\gamma_0,\ldots,\gamma_9$ and their connected inputs | [Exact JSON records](records/coefficients.json) and [Python interface](coefficients.py) |
+| The calculation at $k=9$ | [Contributions by cycle length](gamma9/cycles.tsv) and [assembly from generating functions](gamma9/assembly/README.md) |
+
+## Reproduce the number
+
+With assertions enabled, choose a check from the root. No network access is needed.
 
 ```sh
-python3 check_table.py /path/to/q-queens-coefficients
+python3 c9.py
+python3 volumes.py 10
+python3 verify.py
+python3 verify.py --full --workers 4
 ```
 
-[check_table.py](check_table.py) imports the original pole and polynomial routines and reads the seven generating functions for $q=2,\ldots,8$. It recovers the smaller connected contributions, inserts the value computed by `c9.py` and tests all 13 rows in all six residue classes modulo 6. See [the expected output](check_table.log). This tests the assembly of the table conditional on the size-nine input.
+The first two commands evaluate trees by finite sums and by piecewise polynomial integration. The third rebuilds the coefficient records, checks the generating functions and tests assembly. The last adds the second integration method, two lattice grids, finite partition audits, frame checks and diagonal matching tests. Omit the worker option for one process.
+
+The two exact cycle evaluations **share the same combinatorial reduction**. For $k=2,\ldots,8$ they match the values extracted from Parker's input functions. Those functions cannot check the new size-nine and size-ten inputs. See the [audit output](gamma9/audit_full.txt) and [scope of each check](records/README.md).
+
+## Further derivations
+
+- [Frames, shadow intersections and the logarithm](foundations/frames-and-overlaps.md) follows the initial probability model through three, four and five queens. It gives counterexamples to insufficient summaries and explains the enumeration retained by the $\Omega$ transform.
+- [Trees, cycles and higher ranks](docs/connected-coefficients.md) gives the finite and continuous formulas for general $k$, a probabilistic interpretation, a parity test and the additional lattice terms needed at the next order.
+- [Diagonal matchings](matchings/README.md) gives a separate finite sum for the entire count, including boards with forbidden cells. [Direct enumeration](records/README.md#whole-board-counts) supplies small-board checks.
 
 ## Reference and citation
 
-Bill Parker (Mind37), [*The top eight coefficients of the q-queens counting quasipolynomial, for every q*](https://github.com/Mind37/q-queens-coefficients/blob/7c585e29687776c4cd91ab73c224f81be3308dd4/paper/gamma-paper.pdf), 10 December 2026, Theorem 2, Table 2 and Section 6. [Code and data, version 1.0.3](https://doi.org/10.5281/zenodo.25073358).
+Gabriel Arellano initiated the investigation using independent random placements with replacement. ChatGPT developed the derivations, programs and tests under his direction. Arellano has not independently verified the proofs. The extension to cycles is research material for review. No priority claim is made.
 
-Suggested reference for this calculation, with the commit identifier of the version used:
+Bill Parker (Mind37), [*The top eight coefficients of the q-queens counting quasipolynomial, for every q*](https://github.com/Mind37/q-queens-coefficients/blob/7c585e29687776c4cd91ab73c224f81be3308dd4/paper/gamma-paper.pdf), 10 December 2026, Theorem 2, Table 2 and `6. [Version 1.0.3](https://doi.org/10.5281/zenodo.25073358). The seven [input files](gamma9/assembly/data) are reproduced unchanged under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-> *The leading coefficient of C₉ for nonattacking queens*. Reproducibility materials initiated by Gabriel Arellano, 2026. [gabrielareto/q-queens-c9](https://github.com/gabrielareto/q-queens-c9).
+For a reproducible citation, append the identifier of the commit used.
+
+> *Counting nonattacking queens with trees and cycles*. Reproducibility materials initiated by Gabriel Arellano and developed with ChatGPT, 2026. [gabrielareto/q-queens-c9](https://github.com/gabrielareto/q-queens-c9).

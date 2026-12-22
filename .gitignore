@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.aux
+*.out
+*.fls
+*.fdb_latexmk
+/triangle
+/triangle.exe

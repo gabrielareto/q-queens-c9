@@ -1,0 +1,283 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=23mm,bottom=22mm,headheight=16pt,headsep=13pt,footskip=27pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\ifdefined\pdfmapfile\pdfmapfile{=lm.map}\fi
+\usepackage{amsmath,amssymb,booktabs,xcolor,fancyhdr,microtype}
+\definecolor{teal}{HTML}{026759}
+\definecolor{ink}{HTML}{143347}
+\definecolor{muted}{HTML}{445F6C}
+\definecolor{pale}{HTML}{E8F4F0}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\hypersetup{pdftitle={The second connected coefficient for queens and the formula for gamma 9},pdfauthor={ChatGPT-assisted calculation initiated by Gabriel Arellano}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{teal} QUEENS \quad / \quad CONNECTED COEFFICIENTS}
+\fancyhead[R]{\small\sffamily\color{muted} TECHNICAL NOTE \quad 22 DEC 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted} INITIATED BY GABRIEL ARELLANO\enspace / \enspace DERIVATION AND CODE BY CHATGPT}
+\fancyfoot[R]{\footnotesize\sffamily\color{muted}\textbf{\thepage}\ \ / \ \ 8}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\tit}[1]{\par{\color{ink}\huge\bfseries #1\par}\vspace{2pt}}
+\newcommand{\subt}[1]{\par\vspace{3pt}{\color{teal}\sffamily\large\bfseries #1\par}\nopagebreak}
+\newcommand{\lead}[1]{\par\begingroup\setlength{\fboxsep}{8pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-16pt}{\sffamily\color{ink}#1}}\par\endgroup}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\refn}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\rec}[2]{\par\hangindent=2.2em\hangafter=1\hypertarget{ref#1}{\makebox[2.2em][l]{\color{teal}\sffamily\bfseries [#1]}}#2\par}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\cval}{-\frac{5697543507717955661}{8505000}}
+\newcommand{\cvten}{-\frac{21218347318726}{11}}
+\newcommand{\cvnine}{\frac{315730076277}{10}}
+\newcommand{\smallgap}{\vspace{3pt}}
+\newcommand{\T}{\mathsf T}
+\linespread{1.057}
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\tit{The second connected coefficient for queens}
+Let $a_q(n)$ count placements of $q$ indistinguishable, mutually nonattacking queens on an $n\times n$ board. Distinct placements related by board symmetries count separately. Take $a_0(n)=1$. In Parker's normalization \refn{1},
+\[
+ C_k(n)=k![t^k]\log\!\left(\sum_{q\ge0}a_q(n)t^q\right),\qquad
+ c_{k,j}(n)=[n^{k+1-j}]C_k(n).
+\]
+Throughout, coefficient extraction in $n$ means extraction in each polynomial constituent of a quasipolynomial. The notation $c_{k,j}$ without $n$ indicates a constant.
+\lead{\textbf{Result.} For each fixed $k\ge2$, a single cycle of line blocks, with rooted trees attached, suffices to compute $c_{k,1}$. A cycle on two labels requires half weight. The resulting formula is (4) on page 5. For $k=9$ it gives
+\[
+ c_{9,1}=[n^9]C_9(n)=\cval.
+\]}
+\subt{What this supplies for the counting problem}
+Write $\gamma_i(q;n)=[n^{2q-i}]a_q(n)$. This calculation concerns the tenth coefficient, counting $\gamma_0$ as the first. The three inputs beyond the known generating functions for $q\le8$ are $c_{9,1}$ above and the two tree values
+\[
+ c_{9,0}=\cvnine,\qquad c_{10,0}=\cvten.
+\]
+Combining them with the lower-order data \refn{1} gives
+\[
+ \boxed{\displaystyle \gamma_9(q;n)=\sum_{m=5}^{\min(q,18)}
+                  \frac{\theta_{9,m}(n)}{(q-m)!}}\ .
+\]
+The complete table is on page 7. The empty sum is zero. For every $q\ge5$ the least period in $n$ is 60. The formula determines one coefficient of the counting function.
+\subt{How to audit the calculation}
+Pages 2--4 isolate rank $k$ and count the surviving systems on a finite board. Page 5 takes the lattice limit, including diagonal parity. Page 6 gives two exact evaluations. Pages 7--8 assemble $\gamma_9$ and specify the checks against the source data.
+
+Run \code{python3 reproduce.py} from the accompanying directory. Add \code{--full} to repeat the second integration and the finite partition audit. The scripts use the Python standard library and require no network access.
+\subt{Scope of the evidence}
+Gabriel Arellano initiated the investigation through a probability model allowing repeated cells. ChatGPT developed the argument, programs and tests. The proof here is mathematical prose. Both exact evaluations rely on the same reduction. The material has not undergone independent human review or formal proof-assistant verification. No priority claim is made.
+\newpage
+\tit{1\quad Isolating one rank}
+\subt{Counting with replacement}
+Draw $k$ labelled squares independently and uniformly from $[n]^2$. The four projections are $x,y,x+y,x-y$. A legal tuple has distinct projected values within each of the four families. A repeated square is allowed in the sample space and fails all four tests.
+
+For each projection expand the distinctness indicator over set partitions. A block $B$ imposes equality of that projection and carries weight $(-1)^{|B|-1}(|B|-1)!$. Indeed, within an actual equality class the sum over partitions with these weights is the sum of signs of all permutations, written by cycles. It vanishes for a class of size greater than one.
+
+Let $F$ consist of four such partitions. Let $w_F$ be the product of their block weights and $E_F(n)$ the number of labelled assignments satisfying their equations, allowing all additional equalities. Equivalently, $E_F$ is $n^{2k}$ times the probability of satisfying the equations. The incidence graph has the $k$ labels, one node per nonsingleton block, and edges from a block to its labels. Both weights and counts multiply across connected components. The exponential formula for labelled sets therefore gives
+\[
+ k!\,a_k(n)=\sum_F w_FE_F(n),\qquad
+ C_k(n)=\sum_{F\ {\rm connected}}w_FE_F(n). \tag{1}
+\]
+\subt{Rank and dimension}
+Represent each block by any spanning tree on its labels, with edges coloured by projection. Write $e_F=\sum_B(|B|-1)$ for the number of resulting equations and $r_F$ for their rank over $\mathbb Q$. In a connected system the cycle rank of the incidence graph is $e_F-k+1$.
+
+A spanning tree on the labels imposes $k-1$ independent equations. Its solutions have two free coordinates at the root and a free scalar displacement along the line of each edge. If an edge remains, its endpoints are joined in the tree by a path with some different colour. Otherwise a single block tree would contain a cycle, since blocks of the same colour are disjoint. Varying that different displacement violates the remaining equation. Consequently $r_F=k-1$ exactly for incidence trees, and $e_F=k$ implies $r_F=k$.
+
+The solution space has dimension $2k-r_F$. The cube section has that relative dimension because the centre lies in the space. The open dilate with scale $n+1$ counts precisely the integer points with all coordinates in $[n]$. Ehrhart theory gives degree $2k-r_F$ and a constant leading coefficient. The second coefficient of this particular count is zero by Chaiken, Hanusa and Zaslavsky \refn{2}, Theorem 4.2. All $k$ labels participate when $k\ge2$. Page 5 also proves the required vanishing directly for the sum of tree terms.
+\lead{The tree terms of degree $k+1$ have no term of degree $k$. Terms of rank above $k$ have degree below $k$. Thus, with the sum restricted to connected systems,
+\[
+ R_k(n)=\sum_{r_F=k}w_FE_F(n),\qquad
+ c_{k,1}=\lim_{n\to\infty} n^{-k}R_k(n). \tag{2}
+\]
+In particular $c_{k,1}$ is constant. For $k=1$ the separate identity $C_1=n^2$ gives $c_{1,1}=0$.}
+\newpage
+\tit{2\quad Which cycles require correction?}
+\lead{\textbf{Reduction.} In $R_k$ retain just the connected systems with $e_F=k$. Give each its original weight, except for a cycle containing two labels, whose weight is halved. This identity holds for every finite board.}
+\subt{Selecting a subsystem}
+For a connected system of rank $k$, keep a spanning tree on the labels and one additional independent edge. The retained monochromatic components define refined partitions. Each colour is a forest, so the resulting subsystem has $k$ equations and a unique cycle in its incidence graph. Its row space is the original row space. Let $m$ count the labels on that cycle. Consecutive cycle blocks have distinct colours, even at the closing label.
+\subt{At least three cycle labels}
+In each cycle block choose the edge between its two cycle labels, with the other labels attached in trees. The central polygon then has sides in prescribed directions. Each side has a real, signed length. Their only vector constraint is closure. Between two distinct cycle labels the space of possible displacements is the intersection of the spans of the directions on the two complementary arcs. Each arc can realize any vector in its span, with opposite signs for closure.
+
+An arc of at least two edges spans the plane, since consecutive directions are distinct. For $m\ge3$, either both arcs span the plane or a single-edge arc forces just its own projection. For labels in attached trees, each off-cycle edge on the connecting path has a free displacement. A forced projection equality therefore requires every such edge to have its colour. If the two attachment points agree, only the tree path matters. Any monochromatic path lies inside one block. Thus all forced equalities already occur in the refined partitions. No proper coarsening can preserve the row space.
+\subt{Two cycle labels}
+Two different projections force the two labels to occupy one square. Identify them. The dimension stays $k$, so the connected system on $k-1$ labels has rank $k-2$ and is an incidence tree. Its free displacements force no further coincidence. The doubled pair is therefore unique, and after contraction all forced single-colour equalities are already blocks of this tree.
+
+This reasoning applies to every original system with that same solution space. More explicitly, on identifying the pair, merge any two same-colour blocks that now meet. The contracted graph stays connected and its rank is $k-2$. It must be a tree, and the monochromatic path criterion recovers all its blocks uniquely from the solution space. Before contraction the only freedom is how those two labels split each incident block.
+
+Fix that pair and its contracted tree. In a colour where $p$ other labels share the contracted block, a joined pair gives $(-1)^{p+1}(p+1)!$. With a split pair the sum over assignments of those $p$ labels gives
+\[
+ (-1)^p \sum_{i=0}^p\binom pi i!(p-i)!=(-1)^p(p+1)! .
+\]
+This covers $p=0$. Joining in $t$ colours gives $e_F=k-2+t$, so $t\ge2$ is necessary. It is also sufficient, since two colours force coincidence and recover the same contracted system. The four binary choices factor by colour. Relative to the product of split weights, the full sum is $\binom42-\binom43+\binom44=3$. Keeping only $e_F=k$ gives $\binom42=6$. The ratio is $1/2$. Accidental coincidences of assigned squares cause no extra correction. \hfill$\square$
+\newpage
+\tit{3\quad A finite-board trace identity}
+\subt{Rooted branches}
+Index the $6n-2$ lines by projection and value, including length-one lines. Different colours still give different lines on a one-square board. Use a formal variable $z$ for labels and positive weights for now. Define
+\[
+ W_\ell=1+z\sum_{v\in\ell}H_v,\qquad H_v=\prod_{\ell\ni v}W_\ell .
+\]
+All constant terms are one. The equations determine each coefficient from earlier ones. To see the factorials, let $X_\ell=z\sum_{v\in\ell}H_v/W_\ell$ be the series for a child on $\ell$ allowed to branch in the three other colours. For a block with one parent and $p$ children the absolute weight is $p!$. The labelled set of children contributes a divisor $p!$. Allowing no block at all gives $W_\ell=\sum_{p\ge0}X_\ell^p=(1-X_\ell)^{-1}$, equivalent to the equations above.
+
+As in the tree calculation \refn{3}, for a tree rooted at label 1 we have $(k-1)!$ assignments of the other labels in the exponential series. Thus the rank $k-1$ part of $C_k(n)$ is
+\[
+ (-1)^{k-1}(k-1)![z^{k-1}]\sum_v H_v(z).
+\]
+\subt{Closing the cycle}
+Each block on the incidence cycle has two cycle labels and $p$ attached children. Its factor is now $\sum_{p\ge0}(p+1)X_\ell^p=W_\ell^2$. Allocate one copy of $W_\ell$ to each of its two cycle labels. Together with the two unused colours at each label, this supplies $zH_v$. Define the symmetric matrix
+\[
+ B_{\ell r}(z)=
+ \begin{cases}
+ z\sum_{v\in\ell\cap r}H_v(z)&\ell\ne r,\\
+ 0&\ell=r .
+ \end{cases}
+\]
+The intersection is taken in board cells. Reusing the same geometric line at nonadjacent positions is allowed. Each position represents a separate block with its own labels, whether or not its line value agrees with an earlier one. This is required because $E_F$ permits all extra equalities.
+
+A closed walk through $m$ line blocks has $m$ starting blocks and two orientations. These markings are counted even when geometric positions repeat, because labels distinguish occurrences. For $m=2$, choosing the first block and then its first of two labels gives four markings. The reduction on page 3 gives one further factor $1/2$ in precisely that case.
+\lead{Restoring the label factorial and the sign of the $k$ equations gives
+\[
+ R_k(n)=(-1)^k k![z^k]\left(\frac{\tr B(z)^2}{8}
+                +\sum_{m=3}^k\frac{\tr B(z)^m}{2m}\right). \tag{3}
+\]}
+\subt{A check with two queens}
+Every square lies on four lines. The coefficient of $z^2$ in $\tr(B^2)$ is $12n^2$, from the ordered pairs of distinct colours. Formula (3) gives $R_2(n)=3n^2$. Direct inclusion and exclusion gives $C_2(n)=-(10/3)n^3+3n^2-(2/3)n$. Omitting the correction would double the middle term.
+\newpage
+\tit{4\quad The formula for every fixed $k$}
+\subt{Tree profiles on a square of side one}
+Write $S=[-1/2,1/2]^2$. The four coordinates $X=x$, $Y=y$, $U=x+y$, $V=x-y$ have ranges $I_X=I_Y=[-1/2,1/2]$ and $I_U=I_V=[-1,1]$. For $d$ one of these projections define
+\[
+  w_d(s)=1+z\int_{\{v\in S:d(v)=s\}} h(v)\dd\lambda_d(v),
+  \qquad h(v)=\prod_d w_d(d(v)).
+\]
+Measure each fibre using the free Cartesian coordinate, $y$ for a fixed $x$, and $x$ for the other three. This gives the primitive lattice spacing, including on diagonals. All identities are coefficientwise in $z$ with constant terms one. In particular,
+\[
+ c_{k,0}=(-1)^{k-1}(k-1)![z^{k-1}]\int_S h(v)\dd v.
+\]
+
+\subt{The line space and the parity test}
+For $X,Y$ take one copy of each interval with ordinary length measure. For each of $U,V$ take two copies, one for each parity bit, with half length measure on each copy. Denote the union by $\mathcal L$ and its measure by $\mu$. For two line states $s,t$ set $K(s,t)=0$ for equal directions, for an intersection outside $S$, or for two diagonals with unequal parity. Otherwise, at their intersection $v$, put $K(s,t)=z h(v)$. Write
+\[
+ \mathcal T_m(z)=\int_{\mathcal L^m} K(s_1,s_2)\cdots K(s_m,s_1)
+                  \prod_{i=1}^{m}\dd\mu(s_i).
+\]
+\lead{\textbf{Single-cycle formula.} For every fixed $k\ge2$,
+\[
+ \boxed{\displaystyle c_{k,1}=(-1)^k k![z^k]\left(
+       \frac{\mathcal T_2(z)}{8}+\sum_{m=3}^k\frac{\mathcal T_m(z)}{2m}\right).}\tag{4}
+\]
+Only the terms of $h$ through degree $k-2$ enter (4).}
+
+\subt{Why the limit gives exactly this measure}
+Use centred coordinates $x_i=(i-(n+1)/2)/n$ and likewise for $y_j$. Replace $z$ in (3) by $z/n$. At any fixed degree the profiles are continuous piecewise polynomials. Indeed, slice the square at the knots of earlier profiles. The affine integration bounds change order only at rational points. Integrating between them preserves rational coefficients, and moving the slice continuously preserves continuity.
+
+Each discrete fibre samples the midpoints of intervals of length $1/n$ covering the entire fibre. This holds even on diagonals since $nu,nv$ are integers. The midpoint error per interval is $O_k(n^{-3})$ on a smooth piece and $O_k(n^{-2})$ across a knot by Lipschitz continuity. Only a bounded number of intervals meet knots, uniformly over fibres. Starting at degree zero, products of bounded coefficients preserve the resulting uniform $O_k(n^{-2})$ error. Induction therefore gives the same error for each profile. Applying midpoint summation in both coordinates to $H$ proves the tree formula above with normalized error $O_k(n^{-2})$, excluding a tree term in degree $k$.
+
+For two diagonals the indices $nu=i+j-(n+1)$ and $nv=i-j$ need to have the same parity when $n$ is odd and opposite parity when $n$ is even. Use the bit of $nu+(n+1)$ for $U$ and that of $nv$ for $V$. Equality of the bits is precisely the lattice condition for both parities of $n$. Each bit has density $1/2$. Every trace of length $m$ now has the factor $n^{-m}$ for a Riemann sum on $m$ line coordinates. The intersection boundaries have measure zero. Taking the coefficient in (2) proves (4).
+\newpage
+\tit{5\quad Evaluating the cycle integrals}
+\subt{Direct evaluation by cycle length}
+Split each interval at zero. With the parity copies this gives 12 states on positive radii. The program \code{direct/walks.py} composes two open paths of lengths $\lfloor m/2\rfloor$ and $\lceil m/2\rceil$ with the same endpoints. The kernel is symmetric, so integrating their product over the endpoints gives the closed walk. Interior states use their own measure at each composition. The two endpoints are weighted once each at closure.
+
+\code{direct/polygons.py} clips the square in each pair of line coordinates against the knots of the four profiles. It constructs the next profiles by integrating the resulting polynomials. A jump across $u=L(x)$ is a polynomial times $\ind_{u>L(x)}$. For a second kernel use the opposite expansion, from $+\infty$, with a minus sign. A pair of jumps contributes the negative integral of their polynomial product from $L(x)$ to $U(y)$ on $L(x)<U(y)$. The program clips this half-plane against each rectangle of endpoints. At closure it reconstructs the polynomials on common trapezoids and integrates their product. All cuts and coefficients are rational.
+
+\subt{A check on the exceptional cycle}
+Every ordered pair of distinct directions contributes the same integral to $\mathcal T_2$. For the two diagonal directions the Jacobian 2 is cancelled by the probability $1/2$ of matching parity. The other ten ordered pairs have Jacobian 1. Equivalently, on the finite board every cell has twelve ordered pairs of incident directions. Hence
+\[
+  \mathcal T_2(z)=12 z^2\int_S h(v)^2\dd v .
+\]
+\subt{A second implementation by symmetry}
+Summing and differencing the two diagonal bit states separates the ordinary four-direction kernel (diagonal--diagonal edges have weight $1/2$) and an extra two-diagonal kernel with the same weight. In the ordinary kernel, split into even and odd functions of signed intercept. On positive radii define $A=2zh(x,y)$, $D=zh((u+v)/2,(u-v)/2)$ and
+\[
+ E_\pm(x,u)=z\bigl(h(x,u-x)\pm h(x,-u-x)\bigr),
+\]
+extending $h$ by zero outside $S$. The profiles are invariant under sign changes and exchange of board coordinates. The ordinary even part separates into the first block below, $-A$ and $-D$. In the odd part the axis-to-diagonal signs are the matrix with rows $(1,1),(1,-1)$. Its two singular values are $\sqrt{2}$. Rescaling one component avoids radicals. The extra parity channel contributes $D,-D$ on even functions and zero on odd functions. The full list, including multiplicities, is
+\[
+ \begin{pmatrix} A&2E_+\\2E_+^\T&D\end{pmatrix},
+ \quad 2\ \text{copies of }\begin{pmatrix}0&2E_-\\E_-^\T&0\end{pmatrix},
+ \quad -A,\quad -D,\quad -D,\quad D.
+\]
+For each block $J$ compute the coefficient of degree $k-1$ in
+\[
+ \tfrac12\Tr\bigl(((I-J)^{-1}-I)J'\bigr)-\tfrac14\Tr(JJ').
+\]
+This follows by differentiating the cycle sum and using cyclic invariance. Each trace here contains at least two kernels. Summing the blocks and multiplying by $(-1)^k(k-1)!$ gives (4). The program \code{kernels/solve.py} uses affine cuts and direct antiderivatives. It builds the profiles by integrating along fibres.
+\newpage
+\tit{6\quad The tenth coefficient for all $q$}
+For the unlabelled count, $\gamma_9(q;n)$ multiplies $n^{2q-9}$. Set it to zero for $q<5$. Otherwise put $r_j=n\bmod j$ and select tuple entries starting at index zero. Each row gives
+\begin{align*}
+ \theta_{9,m}(n)={}& A_m+B_m(-1)^n+C_m\ind_{3\mid n}
+                         +D_m(0,1,-1)_{r_3}\\
+ &+(E_m,F_m,-E_m,-F_m)_{r_4}
+                         +G_m(2,0,-1,-1,0)_{r_5}.
+\end{align*}
+\lead{\centering $\displaystyle
+ \gamma_9(q;n)=\sum_{m=5}^{\min(18,q)}\frac{\theta_{9,m}(n)}{(q-m)!}
+ \qquad(q\ge0,\ n\ge1).$}
+\begin{center}
+\renewcommand{\arraystretch}{1.30}
+\small
+\begin{tabular}{r r r r r}
+\toprule
+$m$ & $A_m$ & $B_m$ & $C_m$ & $D_m$\\
+\midrule
+$5$ & $-4337191/2160$ & $10475/48$ & $3164/27$ & $-748/81$ \\
+$6$ & $-618913448693/4762800$ & $197749/144$ & $52832/243$ & $-100/81$ \\
+$7$ & $-1102596137176216363/1100206800000$ & $523217/384$ & $3812/81$ & $0$ \\
+$8$ & $-1738743941986834423/720135360000$ & $79411/180$ & $200/81$ & $0$ \\
+$9$ & $-8018676324707445161/3086294400000$ & $631153/10368$ & $0$ & $0$ \\
+$10$ & $-3001156564021933/2020788000$ & $9575/2592$ & $0$ & $0$ \\
+$11$ & $-41681016525581/83980800$ & $625/7776$ & $0$ & $0$ \\
+$12$ & $-18829324588259/183708000$ & $0$ & $0$ & $0$ \\
+$13$ & $-79214201065/5878656$ & $0$ & $0$ & $0$ \\
+$14$ & $-45887666695/40310784$ & $0$ & $0$ & $0$ \\
+$15$ & $-307736875/5038848$ & $0$ & $0$ & $0$ \\
+$16$ & $-23474375/11757312$ & $0$ & $0$ & $0$ \\
+$17$ & $-953125/26453952$ & $0$ & $0$ & $0$ \\
+$18$ & $-390625/1428513408$ & $0$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Only row $m=5$ has additional entries. They are $E_5=29/2$, $F_5=2$ and $G_5=8/5$. All other $E_m,F_m,G_m$ are zero. The two files \code{theta9\_compact.tsv} and \code{theta9.tsv} give this table and its values for all 60 residues.
+\subt{Why the least period is 60}
+The two additional waves at $m=5$ have nonzero primitive components of orders 4 and 5, each multiplied by the positive factor $1/(q-5)!$. The order-three component also survives. Indeed, the coefficient of $\ind_{3\mid n}$ is strictly positive by the table, and the antisymmetric $D$ term cannot cancel its symmetric nonconstant part. Distinct primitive orders have independent Fourier components. Since $3,4,5$ are pairwise coprime, the period is exactly 60 for each $q\ge5$.
+\subt{One evaluation}
+At $q=9$ and $n\equiv9\pmod{60}$, the coefficient of $n^9$ in the unlabelled count is
+\[
+ \gamma_9(9;n)=-\frac{1315792518880655559691}{237644668800000}.
+\]
+It includes the contribution $c_{9,1}/9!$ and also terms from smaller components.
+\newpage
+\tit{7\quad Assembly and checks}
+\subt{Recovering the smaller contributions}
+Use Parker's rational generating functions for $2\le s\le8$ \refn{1}. A pole of multiplicity $e$ contributes degree at most $e-1$. Keep orders of roots of unity whose multiplicities satisfy $e\ge\max(1,2s-8)$. Factoring the seven denominators leaves only orders $1,2,3,4,5$ at this cutoff. The code checks the full factorization, absence of cancellations, and the pole orders of the residual after subtracting the reconstructed terms.
+
+For each retained order $j$ and multiplicity $e$, rewrite its partial fraction as $T(z)/(1-z^j)^e$ with $\deg T<je$. On the residue $n\equiv t\pmod j$, the monomial $T_tz^t$ contributes $T_t\binom{(n-t)/j+e-1}{e-1}$. On other residues it contributes zero. The same polynomial vanishes for $0\le n<t$ in its residue class.
+
+Fix a residue and let $x$ mark degree loss and $y$ mark labels. Put $A_s(x)=\sum_{i=0}^9\gamma_i(s;n)x^i$, with $A_0=A_1=1$, and $A=\sum_s A_s y^s$. Work modulo $x^{10}$. By (1),
+\[
+ \log A=y+\sum_{s=2}^{10}\frac{y^s}{s!}
+                \sum_{j=0}^{10-s}c_{s,j}(n)x^{s-1+j},\qquad
+ \theta_{9,m}=[x^9 y^m]e^{-y}A.
+\]
+Every nonsingleton costs at least half its size, hence $m\le18$. Restoring $e^y$ gives the factorials on page 7. The terms involving $s>8$ add $c_{9,1}/9!$ at $m=9$, $c_{10,0}/10!$ at $m=10$ and $(-5/3)c_{9,0}/9!$ at $m=11$ from sizes 9 and 2. This last product uses $c_{2,0}/2!=-5/3$.
+
+\subt{Numerical evidence and limits}
+For $k=2,\ldots,8$ both integrations agree with the logarithm of the generating functions. The second coefficients, in order, are
+\[
+ 3,\quad -73,\quad \frac{6440}{3},\quad -\frac{699793}{9},\quad
+ \frac{152223586}{45},\quad -\frac{155253879829}{900},\quad
+ \frac{307044584411492}{30375}.
+\]
+For $k=9$, cycle length two contributes $-283875454068$ and the remaining lengths contribute $-3283182770869615661/8505000$. Both evaluations give the sum on page 1. The seven smaller generating functions cannot check this new value.
+
+For $k=2,3,4,5$ an exhaustive audit matched the reduced and unreduced weights on respectively $1,36,1356,57160$ distinct connected subspaces of rank $k$. It also verified (3) against direct assignments on boards of sides 1 to 3. A separate sum over multisets of component sizes matched all $14\times60$ entries of the final table.
+\subt{Sources}
+{\small
+\rec{1}{Bill Parker, \href{https://github.com/Mind37/q-queens-coefficients/blob/7c585e29687776c4cd91ab73c224f81be3308dd4/paper/gamma-paper.pdf}{\textit{The top eight coefficients of the $q$-queens counting quasipolynomial, for every $q$}}, Mind37, 10 December 2026, Theorem 2, Table 2 and \S6. \href{https://doi.org/10.5281/zenodo.25073358}{Version 1.0.3}. \href{https://github.com/Mind37/q-queens-coefficients/tree/7c585e29687776c4cd91ab73c224f81be3308dd4/data/queens}{Input data}.}
+\rec{2}{Seth Chaiken, Christopher R. H. Hanusa and Thomas Zaslavsky, \href{https://people.math.binghamton.edu/zaslav/Tpapers/qqs2.pdf\#page=11}{\textit{A $q$-Queens Problem. II. The Square Board}}, 7 August 2014 version, Theorem 4.2, p. 11. \href{https://arxiv.org/abs/1402.4880}{arXiv:1402.4880}.}
+\rec{3}{Earlier tree calculation, \href{https://github.com/gabrielareto/q-queens-c9/tree/b369ee0f7a48db8175cef5b60909f800bd9aeef5}{\textit{The leading coefficient of $C_9$ for nonattacking queens}}, 2026.}
+}
+\end{document}
